@@ -377,7 +377,7 @@
                 <Sparkles class="size-4 text-accent-text" />
                 AI summary
               </p>
-              {#if poller.status === 'idle' && !poller.summary && hasAuthToken}
+              {#if (poller.status === 'idle' || poller.status === 'failed') && !poller.summary && hasAuthToken}
                 <button
                   onclick={() => poller.retry()}
                   disabled={poller.isRegenerating}
@@ -395,13 +395,13 @@
               {/if}
             </div>
 
-            {#if poller.status === 'pending' || (!poller.summary && poller.status === null)}
+            {#if poller.view === 'loading'}
               <!-- pending, or first fetch in flight -->
-              <div class="flex items-center gap-2 text-body-sm text-ink-muted">
+              <div class="flex items-center gap-2 text-body-sm text-ink-muted" role="status">
                 <Loader2 class="size-4 animate-spin text-accent-text" />
                 <span>Summarizing…</span>
               </div>
-            {:else if poller.summary}
+            {:else if poller.view === 'summary' && poller.summary}
               <!-- done (or have a summary) — preserve bullets/newlines -->
               <p class="text-body-sm text-ink whitespace-pre-wrap break-words">
                 {isSummaryFull || poller.summary.length <= 150
@@ -416,10 +416,15 @@
                   {isSummaryFull ? 'Show less' : 'Show more'}
                 </button>
               {/if}
-            {:else if poller.status === 'idle'}
-              <!-- not ready; retry button (if any) is in the header above -->
+            {:else if poller.view === 'failed'}
+              <!-- job gave up after its retries; Retry button (if any) is in the header -->
+              <p class="text-body-sm text-ink-muted break-words">
+                {poller.error ?? 'Couldn’t summarize this link.'}
+              </p>
+            {:else if poller.view === 'idle'}
+              <!-- link but no summary and no job; Retry button (if any) is in the header -->
               <p class="text-body-sm text-ink-muted italic">
-                Summary not ready yet. It will retry automatically.
+                No summary yet.
               </p>
             {:else}
               <!-- done but empty -->

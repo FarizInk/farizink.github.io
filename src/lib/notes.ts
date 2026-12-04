@@ -2,6 +2,7 @@ import axios from 'axios';
 import { apiClient, isAxiosError } from './axios';
 import { API_BASE_URL } from './constants';
 import { getTags, type Tag } from './tags';
+import { apiErrorMessage } from './summarizePoll';
 
 export interface NoteFile {
   id: string;
@@ -31,12 +32,15 @@ export interface NoteFile {
 }
 
 /**
- * Status of the async link-summarize job (show endpoint only).
- * - 'pending' — job queued/running
- * - 'idle'    — has link, no summary, no active job (failed after retries / waiting)
- * - 'done'    — summary available in link_summarize
+ * Status of the async link-summarize job (show endpoint only; the list
+ * endpoint omits it). `summarize_status: null` means the note has no link.
+ * - 'done'    — link_summarize is non-empty
+ * - 'pending' — job queued or running
+ * - 'failed'  — job gave up after 3 attempts (~60s backoff); see summarize_error
+ * - 'idle'    — has a link, but no summary, no job and no recorded failure
+ * When several apply the backend picks: done > pending > failed > idle.
  */
-export type SummarizeStatus = 'pending' | 'idle' | 'done';
+export type SummarizeStatus = 'pending' | 'idle' | 'done' | 'failed';
 
 export interface Note {
   id: string;
@@ -44,6 +48,8 @@ export interface Note {
   link: string | null;
   link_summarize: string | null;
   summarize_status?: SummarizeStatus | null;
+  /** Why the last job failed; a string only when summarize_status is 'failed'. */
+  summarize_error?: string | null;
   description: string | null;
   is_public: boolean;
   is_favorite: boolean;
@@ -713,11 +719,14 @@ export function convertApiTagsToTagIds(note: Note): string[] {
 }
 
 export interface RegenerateSummarizeResponse {
-  data: Note;
+  data: { id: string; summarize_status: SummarizeStatus };
 }
 
 /**
- * Regenerate link summarize for a note
+ * Queue a fresh link summary for a note. Returns 202 right away (also when a
+ * job is already running) after clearing the old summary; poll getNote() for
+ * the result. A note without a link answers 400 NO_LINK, thrown as an Error
+ * carrying the API message.
  * Requires authentication
  */
 export async function regenerateSummarize(id: string): Promise<RegenerateSummarizeResponse> {
@@ -726,17 +735,20 @@ export async function regenerateSummarize(id: string): Promise<RegenerateSummari
     throw new Error('Authentication required');
   }
 
-  const response = await apiClient.post(
-    `/api/notes/${id}/regenerate-summarize`,
-    {},
-    {
-      // Sync endpoint: fetches the link + summarizes in-request. Can take up
-      // to ~10 min (see docs/superpowers/specs/2026-07-11-note-summarize-design.md).
-      timeout: 600000
+  try {
+    const response = await apiClient.post(
+      `/api/notes/${id}/regenerate-summarize`,
+      {},
+      { timeout: 10000 }
+    );
+    return response.data;
+  } catch (error) {
+    if (isAxiosError(error) && error.response?.status === 400) {
+      const message = apiErrorMessage(error.response.data);
+      if (message) throw new Error(message);
     }
-  );
-
-  return response.data;
+    throw error;
+  }
 }
 
 /**

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Note } from '../lib/notes';
-  import { deleteNote, getNote, regenerateSummarize, togglePin, type NoteFilters } from '../lib/notes';
+  import { deleteNote, getNote, togglePin, type NoteFilters } from '../lib/notes';
+  import { createSummarizePoller } from '../lib/summarize.svelte';
   import { toast } from 'svelte-sonner';
   import { tagsStore } from '../lib/stores/tags';
   import { notesStore, notes, notesError, isLoadingNotes, hasMore, totalCount } from '../lib/stores/notes';
@@ -39,7 +40,7 @@
     ChevronLeft
   } from '@lucide/svelte';
   import { Button, EmptyState, PageHeader } from '$lib/components/ds';
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount, untrack } from 'svelte';
 
   // View mode: 'list' for normal notes list, 'detail' for single note view
   let viewMode = $state<'list' | 'detail'>('list');
@@ -47,8 +48,22 @@
   let isLoadingSingleNote = $state(false);
   let deletingNoteId = $state<string | null>(null);
   let isLoadingMore = $state(false);
-  let isRegeneratingSummarize = $state(false);
   let isSummaryFull = $state(false);
+
+  // Async link summary for the single-note view (?id=): poll while a job runs.
+  const summaryPoller = createSummarizePoller();
+  // Re-activate only when the shown note or its link changes, not on every
+  // singleNote replacement (pin toggles, edits that keep the link).
+  let summaryKey = $derived(singleNote?.link ? `${singleNote.id}\n${singleNote.link}` : null);
+  $effect(() => {
+    if (summaryKey) {
+      const note = untrack(() => singleNote);
+      if (note) void summaryPoller.activate(note);
+    } else {
+      summaryPoller.stop();
+    }
+  });
+  onDestroy(() => summaryPoller.stop());
 
   let searchQuery = $state('');
 
@@ -391,32 +406,6 @@
       });
   }
 
-  async function handleRegenerateSummarize(note: Note) {
-    if (!note.link) return;
-
-    isRegeneratingSummarize = true;
-    const regeneratePromise = (async () => {
-      const response = await regenerateSummarize(note.id);
-      if (singleNote && singleNote.id === note.id) {
-        singleNote.link_summarize = response.data.link_summarize;
-      }
-      return response;
-    })();
-
-    toast.promise(regeneratePromise, {
-      loading: 'Regenerating link summary...',
-      success: 'Link summary regenerated successfully',
-      error: error => (error instanceof Error ? error.message : 'Failed to regenerate summary')
-    });
-
-    try {
-      await regeneratePromise;
-    } catch (error) {
-      console.error('Regenerate summarize error:', error);
-    } finally {
-      isRegeneratingSummarize = false;
-    }
-  }
 
   function getActiveFilterCount() {
     const count = Object.entries(activeFilters).filter(([key, value]) => {
@@ -956,7 +945,7 @@
                     <Sparkles class="size-4" /> AI summary
                   </p>
                   <div class="flex items-center gap-2">
-                    {#if singleNote.link_summarize && singleNote.link_summarize.length > 150}
+                    {#if summaryPoller.view === 'summary' && summaryPoller.summary && summaryPoller.summary.length > 150}
                       <button
                         onclick={() => (isSummaryFull = !isSummaryFull)}
                         class="text-body-sm text-accent-text hover:underline"
@@ -964,15 +953,15 @@
                         {isSummaryFull ? 'Show less' : 'Show more'}
                       </button>
                     {/if}
-                    {#if hasAuthToken}
+                    {#if hasAuthToken && summaryPoller.view !== 'loading'}
                       <Button
                         variant="secondary"
                         size="sm"
-                        onclick={() => handleRegenerateSummarize(singleNote)}
-                        disabled={isRegeneratingSummarize}
+                        onclick={() => summaryPoller.retry()}
+                        disabled={summaryPoller.isRegenerating}
                         title="Regenerate AI summary"
                       >
-                        {#if isRegeneratingSummarize}
+                        {#if summaryPoller.isRegenerating}
                           <Loader2 class="size-3.5 animate-spin" /> Regenerating…
                         {:else}
                           <RefreshCw class="size-3.5" /> Regenerate
@@ -981,11 +970,19 @@
                     {/if}
                   </div>
                 </div>
-                {#if singleNote.link_summarize}
-                  <p class="text-body-sm font-normal text-ink">
-                    {isSummaryFull || singleNote.link_summarize.length <= 150
-                      ? singleNote.link_summarize
-                      : singleNote.link_summarize.slice(0, 150) + '…'}
+                {#if summaryPoller.view === 'loading'}
+                  <p class="flex items-center gap-2 text-body-sm font-normal text-ink-muted" role="status">
+                    <Loader2 class="size-4 animate-spin text-accent-text" /> Summarizing…
+                  </p>
+                {:else if summaryPoller.view === 'summary' && summaryPoller.summary}
+                  <p class="text-body-sm font-normal text-ink whitespace-pre-wrap break-words">
+                    {isSummaryFull || summaryPoller.summary.length <= 150
+                      ? summaryPoller.summary
+                      : summaryPoller.summary.slice(0, 150) + '…'}
+                  </p>
+                {:else if summaryPoller.view === 'failed'}
+                  <p class="text-body-sm font-normal text-ink-muted break-words">
+                    {summaryPoller.error ?? 'Couldn’t summarize this link.'}
                   </p>
                 {:else}
                   <p class="text-body-sm font-normal text-ink-muted">
