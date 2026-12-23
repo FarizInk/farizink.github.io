@@ -3,10 +3,10 @@
  * no attribute = dark. Light = <html data-theme="light">.
  * Import once, AFTER `@import "tailwindcss";` in your main stylesheet.
  *
- * Fonts: load Space Grotesk + IBM Plex Mono with <link> tags in index.html <head> (an @import here is dropped by the build):
+ * Fonts: load Poppins + IBM Plex Mono with <link> tags in index.html <head> (an @import here is dropped by the build):
  *   <link rel="preconnect" href="https://fonts.googleapis.com">
  *   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
- *   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+ *   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Poppins:wght@400;500;600;700&display=swap">
  */
 
 /* `dark:` variants keep working: they match whenever light is NOT selected. */
@@ -73,8 +73,8 @@
 }
 
 @theme inline {
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-canvas: var(--bg-canvas);
   --color-card: var(--bg-card);

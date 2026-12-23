@@ -115,7 +115,7 @@ src/
 - DS components in `src/lib/components/ds/` (import from `'$lib/components/ds'`); permanent CSS classes (`.btn`, `.input`, `.card`, `.label`, `.badge`, tabs, prose) in `app.css`
 - Flat: no borders/shadows between surfaces — ladder `bg-canvas` → `bg-card` → `bg-control` → `bg-raised` (`line`/`line-strong`/`shadow-card` tokens no longer exist); DS component CSS in `src/styles/fariz-components.css`
 - Theme: modes dark (default) / light (`<html data-theme="light">`) / system, state in `src/lib/theme.svelte.ts`, persisted in `localStorage.theme`
-- Fonts: Space Grotesk (sans/display) + IBM Plex Mono (labels, code), loaded in `index.html`
+- Fonts: Poppins (sans/display) + IBM Plex Mono (labels, code), loaded in `index.html`
 
 ### Build Configuration
 - Vite: manual chunk splitting (vendor, router, notifications)

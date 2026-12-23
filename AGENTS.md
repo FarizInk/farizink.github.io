@@ -99,7 +99,7 @@ src/
 - Component classes: `.btn`, `.input`, `.card`, `.badge`, `.label`
 - Flat surfaces: no borders/shadows between surfaces; use `bg-card` → `bg-control` → `bg-raised`
 - Theme: dark default, light via `data-theme="light"`, or system (`src/lib/theme.svelte.ts`) → localStorage; no `dark:` color variants
-- Fonts: Space Grotesk + IBM Plex Mono
+- Fonts: Poppins + IBM Plex Mono
 
 ### Tools Configuration
 All 34 tools defined in `src/lib/toolsConfig.ts`:

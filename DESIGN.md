@@ -12,7 +12,7 @@ Source package: `design-2027/fariz-ds.zip` (exported from Claude Design). This f
 | Svelte components | `src/lib/components/ds/` — import from `'$lib/components/ds'` |
 | Permanent CSS component classes (form controls, cards, tabs, prose) | `src/app.css`, inside `@layer components` so utilities can override them |
 | Theme state | `src/lib/theme.svelte.ts` (`theme.mode`, `theme.light`, `setThemeMode`, `toggleTheme`); pre-paint script in `index.html` |
-| Fonts | Space Grotesk + IBM Plex Mono `<link>` in `index.html` |
+| Fonts | Poppins + IBM Plex Mono `<link>` in `index.html` |
 
 - **Flat:** no borders or shadows separate surfaces. Ladder: `bg-canvas` → `bg-card` → `bg-control` (fields, secondary buttons, chips, tabs, rows) → `bg-raised` (sidebar, modal, palette, dropdowns); `bg-sunken` for tracks and sunken wells inside cards. Overlays: `.fz-overlay` (or `bg-overlay backdrop-blur-sm`). The tokens `line`/`line-strong`/`shadow-card` no longer exist. Only `focus-ring` draws a line; spinners may use `border-control border-t-accent`.
 - **Theme:** modes `dark` (default, no attribute), `light` (`<html data-theme="light">`), `system` (follows `prefers-color-scheme`), saved in `localStorage.theme`. `ThemeSwitch` (Dark/Light/Auto) lives in the menu; the floating `ThemeToggle` flips dark ↔ light. Never add `dark:` color variants.
@@ -79,7 +79,7 @@ Radius: `rounded-sm` 10px · `rounded-md` 16px · `rounded-lg` 24px · `rounded-
 
 ## Brand book
 
-Design system untuk **fariz.dev**, personal hub milik Nizar Alfarizi Akbar. Arah visualnya **Bento Grid Playful × Blackhole**: kartu-kartu modular dengan radius besar yang melayang di ruang hampa, dengan **ungu blackhole** sebagai warna identitas. Palet tile-nya **Event Horizon**: skala ungu dari dalam horizon (deep) sampai tepinya yang bercahaya (lilac), ditambah satu pop **lime**. Tipografinya Space Grotesk + IBM Plex Mono. **Dark mode adalah tema utama**, dan light mode tersedia sebagai pendamping. Kesannya rapi seperti backend engineer, tapi santai seperti proyek "gabut".
+Design system untuk **fariz.dev**, personal hub milik Nizar Alfarizi Akbar. Arah visualnya **Bento Grid Playful × Blackhole**: kartu-kartu modular dengan radius besar yang melayang di ruang hampa, dengan **ungu blackhole** sebagai warna identitas. Palet tile-nya **Event Horizon**: skala ungu dari dalam horizon (deep) sampai tepinya yang bercahaya (lilac), ditambah satu pop **lime**. Tipografinya Poppins + IBM Plex Mono. **Dark mode adalah tema utama**, dan light mode tersedia sebagai pendamping. Kesannya rapi seperti backend engineer, tapi santai seperti proyek "gabut".
 
 ## Apa yang dicakup sistem ini
 
@@ -137,7 +137,7 @@ Kategori tools beserta tile-nya: **Text & Data Processing** (8) → `tile-lilac`
 - Ikon UI: garis 2px, `stroke-linecap: round`, viewBox 24, warna `currentColor`. Gaya ini sama dengan Lucide, yang juga dipakai situs saat ini.
 - Ukuran 20px di tombol dan 22px di ToolCard.
 - Logo pihak ketiga (GitHub, Spotify, Unsplash, Immich, dll.) diambil dari aset resmi atau Simple Icons, dan tidak digambar ulang.
-- Sistem ini belum punya logo/monogram Fariz. Untuk sementara wordmark ditulis sebagai teks "Fariz" dengan Space Grotesk 700.
+- Sistem ini belum punya logo/monogram Fariz. Untuk sementara wordmark ditulis sebagai teks "Fariz" dengan Poppins 700.
 
 ## Aksesibilitas
 
@@ -395,7 +395,7 @@ FileDrop is the Temp Share upload area: a big flat `bg-control` tile, no dashed 
 EditorShell is the visual shell for the Tiptap editor used in Notes: a flat toolbar over a `bg-card` writing surface, plus the `.fz-prose` styles for Tiptap's content.
 
 - Toolbar: `bg-control` strip, groups separated by space (no dividers): marks · headings · blocks · insert · history. Buttons 34px `radius-sm`, `ink-muted`; active = `accent` fill (pass Tiptap's `isActive` names in `active`). `onMouseDown` keeps editor focus.
-- Content (`.fz-prose` on Tiptap's element): headings in Space Grotesk, links `accent-text` underlined, `mark` = lime highlight, inline code on `bg-control`, code blocks on `tile-void`, blockquote as a `bg-control` tile (no side border), list markers in `accent-text`, task lists with flat checkboxes, `hr` as a dotted row, placeholder via `data-placeholder`.
+- Content (`.fz-prose` on Tiptap's element): headings in Poppins, links `accent-text` underlined, `mark` = lime highlight, inline code on `bg-control`, code blocks on `tile-void`, blockquote as a `bg-control` tile (no side border), list markers in `accent-text`, task lists with flat checkboxes, `hr` as a dotted row, placeholder via `data-placeholder`.
 - Consumer provides the Tiptap editor and maps toolbar names to commands.
 
 ### Skeleton
